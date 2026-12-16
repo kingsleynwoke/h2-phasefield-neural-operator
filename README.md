@@ -17,11 +17,12 @@ PyTorch neural-operator framework and benchmark suite for real-time prediction o
 
 - **Blind X70 Steel Transfer:** Cuts error to **3.38%** (**33% below Vanilla FNO**, **11.6× below raw PI-FNO**, **20× below DeepONet**, **171× below U-Net**) and reduces Sieverts boundary RMSE **10.2×** (`0.0042` vs. `0.0430`).
 - **Zero-Shot 64×64 Super-Resolution & Speedup:** Leads all operators (**12.82%** Rel-$L_2$, **6.03%** hydrostatic stress error) in **25.0 ms** per 5-stage 2D trajectory (**58.8× CPU speedup** over 2D FE).
-- **Calibrated Epistemic UQ & OOD Alerting:** Achieves **85.9%** empirical 90%-CI coverage on unseen X70 steel and automatically triggers a **5.0×–6.0× epistemic variance surge** under severe 20× low-frequency extrapolation to flag high-fidelity FE fallback.
-- **Unstructured FEniCSx C(T) Bridge (`src/fenicsx_ct_bridge.py`):** Ingests external 4-field FEniCSx `.xdmf`/`.h5` elastoplastic C(T) trajectories (`c_L_normalized`, `sigma_h_MPa`, `d_phase_field`, `eq_plastic_strain`), projects onto a V-notch-masked crack-tip ROI grid for `MaskedDIPIFNO4Field`, and packages raw unstructured C(T) mesh vertices for `UnstructuredDeepONet4Field` (ready to run on Colab GPU in Cell 5 of `notebooks/colab_runner.ipynb`).
+- **Calibrated Epistemic UQ & Closed-Loop Active FE Fallback:** Achieves **85.9%** empirical 90%-CI coverage on unseen X70 steel, triggers a **5.0×–6.0× epistemic variance surge** under severe 20× low-frequency extrapolation, and closes the gap with just **K = 2–4 uncertainty-selected FE queries** (**3.4×–4.2× error drop**, **28.6% lower error than random fallback**).
+- **Unstructured V-Notched ASTM E647 C(T) 4-Field Benchmark & FEniCSx Bridge (`src/ct_and_active_studies.py`, `src/fenicsx_ct_bridge.py`):** Solves 4 coupled fields (`c_L/c_env`, `sigma_h/sigma_y`, `d`, `eq_plastic_strain`) on a graded 2,204-triangle C(T) V-notch mesh, where **Masked 4-Field DI-PI-FNO** attains **16.53%** blind X70 error (**7.71%** on plastic strain $\bar{\varepsilon}^p$) — beating Vanilla Masked FNO by **44%** (`29.42%`), Unstructured DI-DeepONet by **2.0×** (`33.50%`), and Raw Unstructured DeepONet by **3.3×** (`55.33%`). Also ingests external FEniCSx `.xdmf`/`.h5` runs directly in Colab Cell 5.
 
 ## Quick Start
 ```bash
 pip install -r requirements.txt
-python run_pipeline.py   # Runs 7/7 unit tests -> 2D H2 FEM dataset -> 6 operators -> 6 figures (600 DPI)
+python run_pipeline.py                    # Runs 7/7 tests -> 2D SEN benchmark -> Figs. 1-6 (600 DPI)
+python -m src.ct_and_active_studies       # Runs Unstructured C(T) 4-field & Active-Learning studies -> Fig. 7
 ```

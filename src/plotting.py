@@ -27,6 +27,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
+import matplotlib.tri as mtri
 from matplotlib.ticker import AutoMinorLocator
 from mpl_toolkits.axes_grid1 import make_axes_locatable
 
@@ -592,15 +593,179 @@ def plot_fig6_uq_and_speedup() -> None:
     _save(fig, "fig6_uq_calibration_speedup")
 
 
+def plot_fig7_ct_vnotch_and_active_learning() -> None:
+    """Figure 7: Unstructured V-Notched ASTM E647 C(T) 4-Field Benchmark & Closed-Loop Active-Learning FE Fallback."""
+    ct_npz_path = os.path.join(RESULTS_DIR, "ct_vnotch_fields.npz")
+    ct_csv_path = os.path.join(RESULTS_DIR, "ct_vnotch_benchmark.csv")
+    al_csv_path = os.path.join(RESULTS_DIR, "active_learning_ood.csv")
+    if not (os.path.exists(ct_npz_path) and os.path.exists(ct_csv_path) and os.path.exists(al_csv_path)):
+        print("  [Skipping fig7: run `python -m src.ct_and_active_studies` to generate extension data]")
+        return
+
+    ct = np.load(ct_npz_path)
+    df_ct = pd.read_csv(ct_csv_path)
+    df_al = pd.read_csv(al_csv_path)
+
+    coords = ct["coords"]
+    tris = ct["triangles"]
+    mask = ct["mask"]
+    pred_g = ct["dipifno_grid"]
+    xlim = tuple(float(v) for v in ct["xlim"])
+    ylim = tuple(float(v) for v in ct["ylim"])
+    tip_x = float(ct["tip_x"][0])
+
+    fig, axes = plt.subplots(2, 3, figsize=(12.6, 7.0), gridspec_kw={"wspace": 0.34, "hspace": 0.36})
+
+    # --- Panel (a): Graded Unstructured Triangular ASTM E647 C(T) V-Notch Mesh ---
+    ax = axes[0, 0]
+    triang = mtri.Triangulation(coords[:, 0], coords[:, 1], tris)
+    ax.triplot(triang, linewidth=0.38, color=C_BLUE, alpha=0.85)
+    ax.scatter([tip_x], [0.0], c=C_VERM, s=34, zorder=5, edgecolors="white", lw=0.6)
+    ax.annotate("V-notch tip\n$a_0 = 6.35$ mm", xy=(tip_x, 0.0), xytext=(tip_x + 1.5, -2.0),
+                fontsize=7.6, color=C_VERM, fontweight="bold",
+                bbox=dict(facecolor="white", edgecolor="none", alpha=0.82, pad=1.2),
+                arrowprops=dict(arrowstyle="->", color=C_VERM, lw=1.0))
+    ax.text(4.3, 0.0, "Open\nV-notch\n$M=0$", ha="center", va="center", fontsize=7.5, color=C_CHAR, fontweight="bold")
+    ax.set_aspect("equal")
+    ax.set_xlim(xlim[0] - 0.25, xlim[1] + 0.25)
+    ax.set_ylim(ylim[0] - 0.25, ylim[1] + 0.25)
+    ax.grid(False)
+    _enable_minor_ticks(ax)
+    ax.set_xlabel("$x$ [mm]")
+    ax.set_ylabel("$y$ [mm]")
+    ax.set_title(f"(a) ASTM E647 C(T) Mesh ({len(tris):,} tri., {len(coords):,} nodes)", fontsize=8.8, fontweight="bold", pad=6)
+
+    def _plot_masked_ct_field(ax_f, arr2d, cmap, vmin, vmax, title, clabel):
+        ny_g, nx_g = arr2d.shape
+        xs = np.linspace(xlim[0], xlim[1], nx_g)
+        ys = np.linspace(ylim[0], ylim[1], ny_g)
+        X, Y = np.meshgrid(xs, ys)
+        z_masked = np.ma.masked_where(mask < 0.5, np.clip(arr2d, vmin, vmax))
+        cmap_obj = plt.get_cmap(cmap).copy()
+        cmap_obj.set_bad(color="white")
+        im = ax_f.pcolormesh(X, Y, z_masked, shading="gouraud", cmap=cmap_obj, vmin=vmin, vmax=vmax, rasterized=True)
+        # Draw crisp V-notch silhouette
+        ax_f.plot([xlim[0], tip_x, xlim[0]], [0.34 * (tip_x - xlim[0]), 0.0, -0.34 * (tip_x - xlim[0])],
+                  color=C_CHAR, lw=1.1)
+        ax_f.set_aspect("equal")
+        ax_f.set_xlim(xlim[0], xlim[1])
+        ax_f.set_ylim(ylim[0], ylim[1])
+        ax_f.grid(False)
+        _enable_minor_ticks(ax_f)
+        ax_f.set_xlabel("$x$ [mm]")
+        ax_f.set_title(title, fontsize=8.8, fontweight="bold", pad=6)
+        _add_side_cbar(ax_f, im, label=clabel, n_ticks=5)
+
+    # --- Panel (b): Blind X70 C(T) Masked DI-PI-FNO Hydrogen c_L / c_env ---
+    c_max = max(float(pred_g[0][mask > 0.5].max()), 1.08)
+    _plot_masked_ct_field(
+        axes[0, 1], pred_g[0], "RdYlBu_r", 0.0, c_max,
+        "(b) Blind X70 C(T): Masked DI-PI-FNO $c_L/c_{\\rm env}$", "$c_L/c_{\\rm env}$",
+    )
+    axes[0, 1].set_yticklabels([])
+
+    # --- Panel (c): Blind X70 C(T) Masked DI-PI-FNO Equivalent Plastic Strain eq_p [%] ---
+    ep_max = max(float(pred_g[3][mask > 0.5].max()), 1.0)
+    _plot_masked_ct_field(
+        axes[0, 2], pred_g[3], "plasma", 0.0, ep_max,
+        "(c) Blind X70 C(T): Masked DI-PI-FNO $\\bar{\\varepsilon}^p$", "$\\bar{\\varepsilon}^p$ [%]",
+    )
+    axes[0, 2].set_yticklabels([])
+
+    # --- Panel (d): Head-to-Head 4-Field Blind X70 C(T) Benchmark ---
+    ax = axes[1, 0]
+    sub_x70 = df_ct[df_ct["split"] == "CT Blind X70 Steel"]
+    m_order = [
+        ("Unstructured DeepONet (Raw)", "DeepONet\n(Raw Nodes)"),
+        ("Unstructured DI-DeepONet", "DI-DeepONet\n(Nodes)"),
+        ("Vanilla Masked FNO (Raw)", "Vanilla\nMasked FNO"),
+        ("Masked DI-PI-FNO (Proposed)", "Masked\nDI-PI-FNO"),
+    ]
+    x = np.arange(len(m_order))
+    w = 0.36
+    v_mean = [float(sub_x70[sub_x70["model"] == m]["mean_4field"].values[0]) * 100.0 for m, _ in m_order]
+    v_ep = [float(sub_x70[sub_x70["model"] == m]["eq_p"].values[0]) * 100.0 for m, _ in m_order]
+
+    b1 = ax.bar(x - w / 2, v_mean, w, color=C_BLUE, edgecolor=C_CHAR, lw=0.65, alpha=0.92, label="Mean 4-Field Rel-$L_2$")
+    b2 = ax.bar(x + w / 2, v_ep, w, color=C_GREEN, edgecolor=C_CHAR, lw=0.65, alpha=0.92, label="Plastic Strain $\\bar{\\varepsilon}^p$")
+    for bars in (b1, b2):
+        for b in bars:
+            h = b.get_height()
+            ax.text(b.get_x() + b.get_width() / 2, h + 1.4, f"{h:.1f}%", ha="center", va="bottom", fontsize=6.8, fontweight="bold")
+    ax.set_xticks(x)
+    ax.set_xticklabels([lbl for _, lbl in m_order], fontsize=7.3)
+    ax.tick_params(axis="x", which="minor", bottom=False, top=False)
+    ax.set_ylabel("Blind X70 C(T) Rel-$L_2$ Error [%]")
+    ax.set_ylim(0, max(max(v_mean), max(v_ep)) * 1.22)
+    ax.grid(True, axis="y")
+    ax.legend(loc="upper right", fontsize=7.2)
+    ax.set_title("(d) Unstructured C(T) Blind X70 Benchmark", fontsize=8.8, fontweight="bold", pad=6)
+
+    # --- Panel (e): Closed-Loop Active-Learning FE Fallback Error Collapse (Split B) ---
+    ax = axes[1, 1]
+    uq_df = df_al[df_al["strategy"] == "Uncertainty-Guided (DI-PI-FNO)"].sort_values("K_queries")
+    rd_df = df_al[df_al["strategy"] == "Random Fallback"].sort_values("K_queries")
+    ax.plot(rd_df["K_queries"], rd_df["rel_l2_mean"] * 100.0, color=C_VERM, ls="--", marker="s", ms=6.2,
+            mfc="white", mew=1.4, lw=1.8, label="Random FE Fallback")
+    ax.plot(uq_df["K_queries"], uq_df["rel_l2_mean"] * 100.0, color=C_GREEN, ls="-", marker="o", ms=6.5,
+            lw=2.1, label="UQ-Guided Fallback ($\\sigma_{\\rm epi}$)")
+    for k_v, e_u, e_r in zip(uq_df["K_queries"], uq_df["rel_l2_mean"] * 100.0, rd_df["rel_l2_mean"] * 100.0):
+        if k_v in (2, 4):
+            ax.annotate(f"{e_u:.1f}%", (k_v, e_u), textcoords="offset points", xytext=(0, -13),
+                        ha="center", fontsize=7.3, color=C_GREEN, fontweight="bold")
+            ax.annotate(f"{e_r:.1f}%", (k_v, e_r), textcoords="offset points", xytext=(9, 6),
+                        ha="center", fontsize=7.3, color=C_VERM, fontweight="bold")
+    ax.annotate("$-28.6\\%$ vs.\nRandom", xy=(4.0, 5.1), xytext=(2.5, 13.8),
+                fontsize=7.6, color=C_GREEN, fontweight="bold",
+                bbox=dict(facecolor="#ECFDF5", edgecolor=C_GREEN, lw=0.7, pad=2.0),
+                arrowprops=dict(arrowstyle="->", color=C_GREEN, lw=1.0))
+    ax.set_xticks([0, 2, 4, 6])
+    ax.set_xlabel("Active-learning FE fallback queries $K$")
+    ax.set_ylabel("Untouched Split B OOD Rel-$L_2$ [%]")
+    ax.set_ylim(2.0, 24.5)
+    ax.grid(True)
+    _enable_minor_ticks(ax)
+    ax.legend(loc="upper right", fontsize=7.3)
+    ax.set_title("(e) Closed-Loop Active-Learning FE Fallback", fontsize=8.8, fontweight="bold", pad=6)
+
+    # --- Panel (f): Epistemic Std & Sieverts BC Contraction under Active Fallback ---
+    ax = axes[1, 2]
+    l1, = ax.plot(uq_df["K_queries"], uq_df["epi_phi"] * 1e2, color=C_BLUE, marker="o", ms=6.0, lw=2.0,
+                  label="Mean $\\sigma_{\\rm epi}(\\phi)$ [$\\times 10^{-2}$]")
+    l2, = ax.plot(uq_df["K_queries"], uq_df["bc_rmse"] * 1e2, color=C_AMBER, ls="-.", marker="^", ms=6.0, lw=1.9,
+                  label="Sieverts BC RMSE [$\\times 10^{-2}$]")
+    ax.set_xticks([0, 2, 4, 6])
+    ax.set_xlabel("Active-learning FE fallback queries $K$")
+    ax.set_ylabel("Epistemic Std & BC RMSE [$\\times 10^{-2}$]")
+    ax.set_ylim(0.0, 3.4)
+    ax.grid(True)
+    _enable_minor_ticks(ax)
+
+    ax_r = ax.twinx()
+    l3, = ax_r.plot(uq_df["K_queries"], uq_df["cov90"] * 100.0, color=C_PURPLE, ls=":", marker="D", ms=5.5, lw=1.8,
+                    label="Empirical 90%-CI Cov. [%]")
+    ax_r.axhline(90.0, color=C_CHAR, ls="--", lw=0.9, alpha=0.6)
+    ax_r.set_ylabel("90%-CI Coverage [%]", color=C_PURPLE)
+    ax_r.tick_params(axis="y", colors=C_PURPLE)
+    ax_r.set_ylim(82.0, 102.0)
+
+    lines = [l1, l2, l3]
+    ax.legend(lines, [l.get_label() for l in lines], loc="center right", bbox_to_anchor=(0.98, 0.50), fontsize=7.0)
+    ax.set_title("(f) UQ Contraction ($5.7\\times$) & BC Tightening", fontsize=8.8, fontweight="bold", pad=6)
+
+    _save(fig, "fig7_ct_vnotch_and_active_learning")
+
+
 def generate_all_figures() -> None:
-    print("Generating 6 publication-quality 600-DPI SciencePlots figures for Paper 07...")
+    print("Generating publication-quality 600-DPI SciencePlots figures for Paper 07...")
     plot_fig1_architecture()
     plot_fig2_benchmark_bars()
     plot_fig3_ood_freq_fields()
     plot_fig4_blind_x70_and_sr64()
     plot_fig5_ablation_and_physics()
     plot_fig6_uq_and_speedup()
-    print(f"All 6 figures written to {FIGURES_DIR}")
+    plot_fig7_ct_vnotch_and_active_learning()
+    print(f"All figures written to {FIGURES_DIR}")
 
 
 if __name__ == "__main__":

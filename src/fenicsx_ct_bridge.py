@@ -333,7 +333,12 @@ def build_ct_dataset_from_manifest(
 
         stage_frac = float(s_idx + 1) / max(len(hist[DEFAULT_FIELD_KEYS[0]]), 1) if s_idx >= 0 else 1.0
         X_di.append([
-            inv["log10_Pi"], inv["theta_H_eq"], inv["chi_theta"], inv["K_tilde"], inv["alpha_H"], stage_frac
+            inv["log10_Pi"],
+            inv["theta_H_eq"],
+            inv["K_tilde"],
+            grade.chi_HEDE * inv["theta_H_eq"],
+            np.log10(max(inv["c_b_wppm"], 1e-4)),
+            stage_frac,
         ])
         grids.append(g_arr)
         masks.append(m_arr)
