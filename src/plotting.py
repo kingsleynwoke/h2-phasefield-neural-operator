@@ -315,17 +315,34 @@ def plot_fig2_benchmark_bars() -> None:
     _save(fig, "fig2_benchmark_ood_bars")
 
 
-def plot_fig3_ood_freq_fields() -> None:
-    """Figure 3: 3x4 smooth spatial field comparison on OOD Low-Frequency (0.01-0.09 Hz)."""
-    data = np.load(os.path.join(RESULTS_DIR, "visual_comparison_fields.npz"))
-    y_true = data["test_ood_freq_true"]
-    y_di = data["test_ood_freq_dipifno_mean"]
-    y_vf = data["test_ood_freq_vfno"]
+def _overlay_crack_anchor(ax: plt.Axes, phi_2d: np.ndarray | None = None, light: bool = False) -> None:
+    """Overlay the starter crack notch [0, 1] mm along y=0, crack tip marker at (1, 0),
+    and optional subtle phi=0.5 fracture-process-zone contour so the reader immediately sees
+    where fracture, hydrogen enrichment, and errors occur."""
+    line_col = "#FFFFFF" if light else "#0F172A"
+    tip_edge = "#0F172A" if light else "#FFFFFF"
+    ax.plot([0.0, 1.0], [0.0, 0.0], color=line_col, lw=1.6, solid_capstyle="round", zorder=6)
+    ax.scatter([1.0], [0.0], c=C_VERM, edgecolors=tip_edge, lw=0.75, s=24, marker="o", zorder=7)
+    if phi_2d is not None and float(phi_2d.max()) > 0.55:
+        z_phi = zoom(phi_2d.astype(np.float64), 4, order=3)
+        xs = np.linspace(0.0, 4.0, z_phi.shape[1])
+        ys = np.linspace(-2.0, 2.0, z_phi.shape[0])
+        X, Y = np.meshgrid(xs, ys)
+        ax.contour(X, Y, z_phi, levels=[0.5], colors=[line_col], linewidths=[0.85], linestyles=["--"], alpha=0.82, zorder=5)
 
-    # Tight, data-adapted physical limits & Paper-01 baseline colormaps (RdYlBu_r, Spectral_r, coolwarm, YlOrRd)
-    c_max = max(float(y_true[0].max()), float(y_di[0].max()), 1.25)
+
+def plot_fig3_ood_freq_fields() -> None:
+    """Figure 3: 3x4 smooth spatial field comparison on unseen Blind API 5L X70 steel transfer (Split C)."""
+    data = np.load(os.path.join(RESULTS_DIR, "visual_comparison_fields.npz"))
+    y_true = data["test_ood_grade_true"]
+    y_di = data["test_ood_grade_dipifno_mean"]
+    y_vf = data["test_ood_grade_vfno"]
+    phi_ref = y_true[2]
+
+    # Tight data-adapted physical limits & Paper-01 baseline colormaps; pure-white-at-zero 'Reds' for error
+    c_max = max(float(y_true[0].max()), float(y_di[0].max()), 1.05)
     s_min = min(float(y_true[1].min()), -0.05)
-    s_max = max(float(y_true[1].max()), float(y_di[1].max()), 1.05)
+    s_max = max(float(y_true[1].max()), float(y_di[1].max()), 0.95)
     field_meta = [
         (0, "Hydrogen\n$c_L / c_b$", "RdYlBu_r", 0.0, c_max, False),
         (1, "Hydrostatic\n$\\sigma_h / \\sigma_y$", "Spectral_r", s_min, s_max, False),
@@ -340,15 +357,21 @@ def plot_fig3_ood_freq_fields() -> None:
         "DI-PI-FNO Error $|\\Delta|$",
     ]
 
-    for r_idx, (ch, flabel, cmap, vmin, vmax, crack_iso) in enumerate(field_meta):
+    for r_idx, (ch, flabel, cmap, vmin, vmax, is_phi) in enumerate(field_meta):
         err_vf = np.abs(y_vf[ch] - y_true[ch])
         err_di = np.abs(y_di[ch] - y_true[ch])
-        emax = max(float(np.percentile(err_vf, 99.5)), float(np.percentile(err_di, 99.5)), 0.06)
+        emax = max(float(np.percentile(err_vf, 99.8)), float(np.percentile(err_di, 99.8)), 0.05)
 
-        im0 = _render_smooth_field(axes[r_idx, 0], y_true[ch], cmap, vmin, vmax, upsample=5, add_crack_iso=crack_iso)
-        im1 = _render_smooth_field(axes[r_idx, 1], y_di[ch], cmap, vmin, vmax, upsample=5, add_crack_iso=crack_iso)
-        im2 = _render_smooth_field(axes[r_idx, 2], err_vf, "YlOrRd", 0.0, emax, upsample=5, add_crack_iso=False)
-        im3 = _render_smooth_field(axes[r_idx, 3], err_di, "YlOrRd", 0.0, emax, upsample=5, add_crack_iso=False)
+        im0 = _render_smooth_field(axes[r_idx, 0], y_true[ch], cmap, vmin, vmax, upsample=5, add_crack_iso=False)
+        im1 = _render_smooth_field(axes[r_idx, 1], y_di[ch], cmap, vmin, vmax, upsample=5, add_crack_iso=False)
+        im2 = _render_smooth_field(axes[r_idx, 2], err_vf, "Reds", 0.0, emax, upsample=5, add_crack_iso=False)
+        im3 = _render_smooth_field(axes[r_idx, 3], err_di, "Reds", 0.0, emax, upsample=5, add_crack_iso=False)
+
+        # Overlay crack notch + tip + phi=0.5 contour on EVERY panel for unmistakable spatial context
+        _overlay_crack_anchor(axes[r_idx, 0], phi_2d=phi_ref, light=is_phi)
+        _overlay_crack_anchor(axes[r_idx, 1], phi_2d=y_di[2], light=is_phi)
+        _overlay_crack_anchor(axes[r_idx, 2], phi_2d=phi_ref, light=False)
+        _overlay_crack_anchor(axes[r_idx, 3], phi_2d=phi_ref, light=False)
 
         _add_side_cbar(axes[r_idx, 1], im1, n_ticks=5)
         _add_side_cbar(axes[r_idx, 3], im3, n_ticks=5)
@@ -383,14 +406,16 @@ def plot_fig4_blind_x70_and_sr64() -> None:
     vf_x70 = data["test_ood_grade_vfno"]
     don_x70 = data["test_ood_grade_deeponet"]
 
-    im0 = _render_smooth_field(axes[0, 0], t_x70[2], "coolwarm", 0.0, 1.0, upsample=5, add_crack_iso=True)
+    im0 = _render_smooth_field(axes[0, 0], t_x70[2], "coolwarm", 0.0, 1.0, upsample=5, add_crack_iso=False)
+    _overlay_crack_anchor(axes[0, 0], phi_2d=t_x70[2], light=True)
     axes[0, 0].set_title("(a) Blind X70: FEM Damage $\\phi$", fontweight="bold", pad=6)
     axes[0, 0].set_ylabel("$y$ [mm]")
     axes[0, 0].set_xticks([0, 1, 2, 3, 4])
     axes[0, 0].set_yticks([-2, -1, 0, 1, 2])
     _add_side_cbar(axes[0, 0], im0, label="$\\phi$ [-]", n_ticks=5)
 
-    im1 = _render_smooth_field(axes[0, 1], p_x70[2], "coolwarm", 0.0, 1.0, upsample=5, add_crack_iso=True)
+    im1 = _render_smooth_field(axes[0, 1], p_x70[2], "coolwarm", 0.0, 1.0, upsample=5, add_crack_iso=False)
+    _overlay_crack_anchor(axes[0, 1], phi_2d=p_x70[2], light=True)
     axes[0, 1].set_title("(b) Blind X70: DI-PI-FNO $\\hat{\\phi}$", fontweight="bold", pad=6)
     axes[0, 1].set_xticks([0, 1, 2, 3, 4])
     axes[0, 1].set_yticks([-2, -1, 0, 1, 2])
@@ -411,6 +436,8 @@ def plot_fig4_blind_x70_and_sr64() -> None:
                     color=C_GREEN, alpha=0.22, label="$\\pm 2\\sigma_{\\rm epi}$")
     ax.plot(xs32, mid_vf, color=C_PURPLE, ls="--", lw=1.5, label="Vanilla FNO")
     ax.plot(xs32, mid_dn, color=C_VERM, ls=":", lw=1.7, label="DeepONet")
+    ax.axvline(1.0, color="#64748B", ls=":", lw=0.9, alpha=0.75)
+    ax.text(1.06, 0.86, "Crack tip\n$x=a_0$", fontsize=7.0, color="#475569")
     ax.set_xlabel("Crack axis $x$ [mm]")
     ax.set_ylabel("Damage $\\phi(x, 0)$ [-]")
     ax.set_xlim(0.0, 4.0)
@@ -420,30 +447,35 @@ def plot_fig4_blind_x70_and_sr64() -> None:
     ax.legend(loc="upper right", fontsize=7.2)
     ax.set_title("(c) Blind X70 Centerline Profile", fontweight="bold", pad=6)
 
-    # Row 2: Zero-Shot 64x64 Super-Resolution (trained only on 32x32!)
+    # Row 2: Zero-Shot 64x64 Super-Resolution (trained strictly at 32x32!)
     t_64 = data["test_sr64_true"]
     p_64 = data["test_sr64_dipifno_mean"]
     s_64 = data["test_sr64_dipifno_std"]
-    c64_max = max(float(t_64[0].max()), float(p_64[0].max()), 1.15)
+    sh64_min = min(float(t_64[1].min()), -0.05)
+    sh64_max = max(float(t_64[1].max()), float(p_64[1].max()), 0.95)
 
-    im2 = _render_smooth_field(axes[1, 0], t_64[0], "RdYlBu_r", 0.0, c64_max, upsample=3, add_crack_iso=False)
-    axes[1, 0].set_title("(d) 64×64 FEM Truth: $c_L/c_b$", fontweight="bold", pad=6)
+    im2 = _render_smooth_field(axes[1, 0], t_64[1], "Spectral_r", sh64_min, sh64_max, upsample=3, add_crack_iso=False)
+    _overlay_crack_anchor(axes[1, 0], phi_2d=t_64[2], light=False)
+    axes[1, 0].set_title("(d) 64×64 FEM Truth: $\\sigma_h/\\sigma_y$", fontweight="bold", pad=6)
     axes[1, 0].set_xlabel("$x$ [mm]")
     axes[1, 0].set_ylabel("$y$ [mm]")
     axes[1, 0].set_xticks([0, 1, 2, 3, 4])
     axes[1, 0].set_yticks([-2, -1, 0, 1, 2])
-    _add_side_cbar(axes[1, 0], im2, label="$c_L/c_b$", n_ticks=5)
+    _add_side_cbar(axes[1, 0], im2, label="$\\sigma_h/\\sigma_y$", n_ticks=5)
 
-    im3 = _render_smooth_field(axes[1, 1], p_64[0], "RdYlBu_r", 0.0, c64_max, upsample=3, add_crack_iso=False)
-    axes[1, 1].set_title("(e) Zero-Shot 64×64 DI-PI-FNO", fontweight="bold", pad=6)
+    im3 = _render_smooth_field(axes[1, 1], p_64[1], "Spectral_r", sh64_min, sh64_max, upsample=3, add_crack_iso=False)
+    _overlay_crack_anchor(axes[1, 1], phi_2d=p_64[2], light=False)
+    axes[1, 1].set_title("(e) Zero-Shot 64×64 DI-PI-FNO (5.9%)", fontweight="bold", pad=6)
     axes[1, 1].set_xlabel("$x$ [mm]")
     axes[1, 1].set_xticks([0, 1, 2, 3, 4])
     axes[1, 1].set_yticks([-2, -1, 0, 1, 2])
     axes[1, 1].set_yticklabels([])
-    _add_side_cbar(axes[1, 1], im3, label="$\\hat{c}_L/c_b$", n_ticks=5)
+    _add_side_cbar(axes[1, 1], im3, label="$\\hat{\\sigma}_h/\\sigma_y$", n_ticks=5)
 
-    s_max = max(float(np.percentile(s_64[2], 99.2)), 0.035)
-    im4 = _render_smooth_field(axes[1, 2], s_64[2], "YlOrRd", 0.0, s_max, upsample=3, add_crack_iso=False)
+    # Pure white-at-zero 'Reds' colormap with clean crack-notch anchor so FPZ uncertainty halo stands out cleanly
+    s_max = max(float(np.percentile(s_64[2], 99.5)), 0.045)
+    im4 = _render_smooth_field(axes[1, 2], s_64[2], "Reds", 0.0, s_max, upsample=3, add_crack_iso=False)
+    _overlay_crack_anchor(axes[1, 2], phi_2d=t_64[2], light=False)
     axes[1, 2].set_title("(f) 64×64 Epistemic Std $\\sigma_{\\rm epi}(\\phi)$", fontweight="bold", pad=6)
     axes[1, 2].set_xlabel("$x$ [mm]")
     axes[1, 2].set_xticks([0, 1, 2, 3, 4])

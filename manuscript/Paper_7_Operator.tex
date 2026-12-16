@@ -291,14 +291,14 @@ Table~\ref{tab:bench} and Fig.~\ref{fig:bars} summarize the quantitative benchma
 \begin{figure*}[!t]
   \centering
   \includegraphics[width=0.92\textwidth]{fig3_ood_freq_fields.pdf}
-  \caption{2D spatial field comparison on an unseen OOD low-frequency trajectory ($f \in [0.01, 0.09]\text{ Hz}$, final loading stage): FEM ground truth (col.\ 1), DI-PI-FNO mean prediction (col.\ 2), Vanilla FNO absolute error (col.\ 3), and DI-PI-FNO absolute error (col.\ 4) for lattice hydrogen $c_L/c_b$ (top), hydrostatic triaxiality $\sigma_h/\sigma_y$ (middle), and phase-field damage $\phi$ (bottom). DI-PI-FNO visibly suppresses hydrostatic stress oscillations around the crack tip while preserving Sieverts boundary accuracy.}
+  \caption{2D spatial multi-field comparison on unseen blind API~5L~X70 steel (Split~C, final loading stage; starter crack notch $[0, 1]\text{ mm}$, crack-tip marker, and dashed $\phi=0.5$ envelope overlaid on every panel): FEM ground truth (col.\ 1), DI-PI-FNO mean prediction (col.\ 2), Vanilla FNO absolute error (col.\ 3), and DI-PI-FNO absolute error (col.\ 4) for lattice hydrogen $c_L/c_b$ (top, $1.90\%$ vs.\ $5.73\%$ Rel-$L_2$), hydrostatic triaxiality $\sigma_h/\sigma_y$ (middle, $0.87\%$ vs.\ $5.37\%$), and phase-field damage $\phi$ (bottom). DI-PI-FNO eliminates the crack-tip hydrostatic error lobe and Sieverts boundary error bands visible in Vanilla FNO.}
   \label{fig:oodfreq}
 \end{figure*}
 
 \begin{figure*}[!t]
   \centering
   \includegraphics[width=0.92\textwidth]{fig4_blind_x70_and_sr64.pdf}
-  \caption{Blind steel-grade transfer and zero-shot super-resolution. Top row (unseen API~5L~X70 steel, $32\times 32$): (a)~FEM damage $\phi$, (b)~DI-PI-FNO prediction $\hat{\phi}$, and (c)~centerline crack-axis profile $\phi(x,0)$ with $\pm 2\sigma_{\rm epi}$ ensemble band showing tight alignment with FE truth where DeepONet sags behind the notch. Bottom row (zero-shot $64\times 64$ evaluation by models trained strictly at $32\times 32$): (d)~$64\times 64$ FEM hydrogen field $c_L/c_b$, (e)~zero-shot DI-PI-FNO prediction capturing the localized crack-tip enrichment peak, and (f)~localized epistemic standard deviation $\sigma_{\rm epi}(\phi)$ concentrated accurately along the fracture process zone.}
+  \caption{Blind steel-grade damage profile and zero-shot $64\times 64$ super-resolution. Top row (unseen API~5L~X70 steel, $32\times 32$): (a)~FEM damage $\phi$, (b)~DI-PI-FNO prediction $\hat{\phi}$, and (c)~centerline crack-axis profile $\phi(x,0)$ with $\pm 2\sigma_{\rm epi}$ ensemble band showing tight alignment with FE truth where DeepONet sags behind the notch. Bottom row (zero-shot $64\times 64$ evaluation by models trained strictly at $32\times 32$, with crack notch and $\phi=0.5$ envelope overlaid): (d)~$64\times 64$ FEM hydrostatic stress field $\sigma_h/\sigma_y$, (e)~zero-shot DI-PI-FNO prediction matching the crack-tip triaxiality lobe ($5.9\%$ Rel-$L_2$), and (f)~localized epistemic standard deviation $\sigma_{\rm epi}(\phi)$ concentrated tightly along the fracture process zone flanks and tip.}
   \label{fig:x70sr}
 \end{figure*}
 
