@@ -3,3 +3,5 @@ scipy>=1.10
 pandas>=1.5
 matplotlib>=3.7
 torch>=2.1
+h5py>=3.8
+scienceplots>=2.1
