@@ -1,0 +1,332 @@
+{
+  "total_runtime_s": 837.9,
+  "dataset_counts": {
+    "train": 270,
+    "test_id": 50,
+    "test_ood_freq": 50,
+    "test_ood_grade": 50,
+    "test_sr64": 30
+  },
+  "speedup": {
+    "fem_32x32_traj_ms": 335.6,
+    "fem_64x64_traj_ms": 1469.1,
+    "dipifno_single_32_ms": 19.56,
+    "dipifno_ens5_32_ms": 94.66,
+    "dipifno_single_64_ms": 24.98,
+    "speedup_32_single": 17.2,
+    "speedup_32_ens5": 3.5,
+    "speedup_64_single": 58.8
+  },
+  "uq_calibration": [
+    {
+      "split": "ID Interpolation",
+      "mean_epi_std_phi": 0.003051318461075425,
+      "mean_epi_std_c": 0.005015435162931681,
+      "empirical_90ci_cov": 0.9,
+      "err_uncertainty_corr": 0.4851999342234837,
+      "s_cal_90": 0.7421436250209809
+    },
+    {
+      "split": "OOD Low-Freq (0.01-0.09 Hz)",
+      "mean_epi_std_phi": 0.015341742895543575,
+      "mean_epi_std_c": 0.029972704127430916,
+      "empirical_90ci_cov": 0.4608463541666667,
+      "err_uncertainty_corr": 0.1931239681803473,
+      "s_cal_90": 0.7421436250209809
+    },
+    {
+      "split": "OOD Blind X70 Steel",
+      "mean_epi_std_phi": 0.0031309702899307013,
+      "mean_epi_std_c": 0.0056840465404093266,
+      "empirical_90ci_cov": 0.8586979166666666,
+      "err_uncertainty_corr": 0.45881621157743174,
+      "s_cal_90": 0.7421436250209809
+    },
+    {
+      "split": "Zero-Shot 64x64 SR",
+      "mean_epi_std_phi": 0.004524329211562872,
+      "mean_epi_std_c": 0.009142184630036354,
+      "empirical_90ci_cov": 0.7312934027777778,
+      "err_uncertainty_corr": 0.5748728062050922,
+      "s_cal_90": 0.7421436250209809
+    }
+  ],
+  "benchmark_highlights": [
+    {
+      "model": "U-Net 2D (Raw)",
+      "split": "ID Interpolation",
+      "train_s": 38.1,
+      "rel_l2_c": 0.06734707206487656,
+      "rel_l2_sh": 0.07068029046058655,
+      "rel_l2_phi": 0.08490251749753952,
+      "rel_l2_mean": 0.07430996000766754,
+      "crack_a_mae": 6.729556661921876e-09,
+      "irrev_viol": 0.003979185130447149,
+      "bc_rmse": 0.021390657871961594
+    },
+    {
+      "model": "U-Net 2D (Raw)",
+      "split": "OOD Low-Freq (0.01-0.09 Hz)",
+      "train_s": 38.1,
+      "rel_l2_c": 0.17912769317626953,
+      "rel_l2_sh": 0.225900799036026,
+      "rel_l2_phi": 0.21105480194091797,
+      "rel_l2_mean": 0.20536109805107117,
+      "crack_a_mae": 6.729556661921876e-09,
+      "irrev_viol": 0.005767292343080044,
+      "bc_rmse": 0.03971663489937782
+    },
+    {
+      "model": "U-Net 2D (Raw)",
+      "split": "OOD Blind X70 Steel",
+      "train_s": 38.1,
+      "rel_l2_c": 3.7270126342773438,
+      "rel_l2_sh": 10.212913513183594,
+      "rel_l2_phi": 3.4290244579315186,
+      "rel_l2_mean": 5.789650201797485,
+      "crack_a_mae": 0.23677420031639837,
+      "irrev_viol": 0.0007511249277740717,
+      "bc_rmse": 0.8360795974731445
+    },
+    {
+      "model": "DeepONet (Raw)",
+      "split": "ID Interpolation",
+      "train_s": 5.7,
+      "rel_l2_c": 0.10581190884113312,
+      "rel_l2_sh": 0.08511830121278763,
+      "rel_l2_phi": 0.19027259945869446,
+      "rel_l2_mean": 0.12706760317087173,
+      "crack_a_mae": 6.729556661921876e-09,
+      "irrev_viol": 0.005993099417537451,
+      "bc_rmse": 0.06789709627628326
+    },
+    {
+      "model": "DeepONet (Raw)",
+      "split": "OOD Low-Freq (0.01-0.09 Hz)",
+      "train_s": 5.7,
+      "rel_l2_c": 0.35282501578330994,
+      "rel_l2_sh": 0.21941252052783966,
+      "rel_l2_phi": 0.19665062427520752,
+      "rel_l2_mean": 0.2562960535287857,
+      "crack_a_mae": 0.0006451680198792426,
+      "irrev_viol": 0.007773849181830883,
+      "bc_rmse": 0.27933624386787415
+    },
+    {
+      "model": "DeepONet (Raw)",
+      "split": "OOD Blind X70 Steel",
+      "train_s": 5.7,
+      "rel_l2_c": 0.47273194789886475,
+      "rel_l2_sh": 1.2607039213180542,
+      "rel_l2_phi": 0.3057977259159088,
+      "rel_l2_mean": 0.6797445317109426,
+      "crack_a_mae": 0.0012903290410195567,
+      "irrev_viol": 0.018152516335248947,
+      "bc_rmse": 0.5147398710250854
+    },
+    {
+      "model": "DeepONet (Raw)",
+      "split": "Zero-Shot 64x64 SR",
+      "train_s": 5.7,
+      "rel_l2_c": 0.3035527467727661,
+      "rel_l2_sh": 0.5520094633102417,
+      "rel_l2_phi": 0.2823641896247864,
+      "rel_l2_mean": 0.3793087999025981,
+      "crack_a_mae": 0.008994712156278114,
+      "irrev_viol": 0.011346186511218548,
+      "bc_rmse": 0.3431594967842102
+    },
+    {
+      "model": "Vanilla FNO-2D (Raw)",
+      "split": "ID Interpolation",
+      "train_s": 98.3,
+      "rel_l2_c": 0.025019822642207146,
+      "rel_l2_sh": 0.022436518222093582,
+      "rel_l2_phi": 0.02835444174706936,
+      "rel_l2_mean": 0.025270260870456696,
+      "crack_a_mae": 6.729556661921876e-09,
+      "irrev_viol": 0.0009601592901162803,
+      "bc_rmse": 0.014153256081044674
+    },
+    {
+      "model": "Vanilla FNO-2D (Raw)",
+      "split": "OOD Low-Freq (0.01-0.09 Hz)",
+      "train_s": 98.3,
+      "rel_l2_c": 0.2408556193113327,
+      "rel_l2_sh": 0.08698391169309616,
+      "rel_l2_phi": 0.10143131017684937,
+      "rel_l2_mean": 0.1430902803937594,
+      "crack_a_mae": 0.0006451680198792426,
+      "irrev_viol": 0.0009428576449863613,
+      "bc_rmse": 0.047267649322748184
+    },
+    {
+      "model": "Vanilla FNO-2D (Raw)",
+      "split": "OOD Blind X70 Steel",
+      "train_s": 98.3,
+      "rel_l2_c": 0.05207156017422676,
+      "rel_l2_sh": 0.04941624030470848,
+      "rel_l2_phi": 0.04993843659758568,
+      "rel_l2_mean": 0.05047541235884031,
+      "crack_a_mae": 0.0012903287333826806,
+      "irrev_viol": 0.0013668950414285064,
+      "bc_rmse": 0.043024010956287384
+    },
+    {
+      "model": "Vanilla FNO-2D (Raw)",
+      "split": "Zero-Shot 64x64 SR",
+      "train_s": 98.3,
+      "rel_l2_c": 0.14650100469589233,
+      "rel_l2_sh": 0.07393799722194672,
+      "rel_l2_phi": 0.1754232794046402,
+      "rel_l2_mean": 0.13195409377415976,
+      "crack_a_mae": 0.004761908301916077,
+      "irrev_viol": 0.0009301727986894548,
+      "bc_rmse": 0.20646154880523682
+    },
+    {
+      "model": "PI-FNO (Raw + Physics)",
+      "split": "ID Interpolation",
+      "train_s": 98.8,
+      "rel_l2_c": 0.039996299892663956,
+      "rel_l2_sh": 0.03392329812049866,
+      "rel_l2_phi": 0.04566306620836258,
+      "rel_l2_mean": 0.03986088807384173,
+      "crack_a_mae": 6.729556661921876e-09,
+      "irrev_viol": 0.0018140885513275862,
+      "bc_rmse": 0.008710386231541634
+    },
+    {
+      "model": "PI-FNO (Raw + Physics)",
+      "split": "OOD Low-Freq (0.01-0.09 Hz)",
+      "train_s": 98.8,
+      "rel_l2_c": 0.2505740821361542,
+      "rel_l2_sh": 0.14977753162384033,
+      "rel_l2_phi": 0.2765427827835083,
+      "rel_l2_mean": 0.22563146551450095,
+      "crack_a_mae": 0.0006451680198792426,
+      "irrev_viol": 0.0006774982321076095,
+      "bc_rmse": 0.03416964411735535
+    },
+    {
+      "model": "PI-FNO (Raw + Physics)",
+      "split": "OOD Blind X70 Steel",
+      "train_s": 98.8,
+      "rel_l2_c": 0.4106810390949249,
+      "rel_l2_sh": 0.39560839533805847,
+      "rel_l2_phi": 0.36529064178466797,
+      "rel_l2_mean": 0.3905266920725505,
+      "crack_a_mae": 0.0012903287333826806,
+      "irrev_viol": 0.019141506403684616,
+      "bc_rmse": 0.5782526135444641
+    },
+    {
+      "model": "PI-FNO (Raw + Physics)",
+      "split": "Zero-Shot 64x64 SR",
+      "train_s": 98.8,
+      "rel_l2_c": 0.29624900221824646,
+      "rel_l2_sh": 0.19719763100147247,
+      "rel_l2_phi": 0.28126880526542664,
+      "rel_l2_mean": 0.2582384794950485,
+      "crack_a_mae": 0.008465612242146153,
+      "irrev_viol": 0.009573962539434433,
+      "bc_rmse": 0.542841374874115
+    },
+    {
+      "model": "DI-FNO (Damkohler Only)",
+      "split": "ID Interpolation",
+      "train_s": 98.5,
+      "rel_l2_c": 0.028175126761198044,
+      "rel_l2_sh": 0.01943235658109188,
+      "rel_l2_phi": 0.030887704342603683,
+      "rel_l2_mean": 0.026165062561631203,
+      "crack_a_mae": 6.729556661921876e-09,
+      "irrev_viol": 0.0011717810994014144,
+      "bc_rmse": 0.011540118604898453
+    },
+    {
+      "model": "DI-FNO (Damkohler Only)",
+      "split": "OOD Low-Freq (0.01-0.09 Hz)",
+      "train_s": 98.5,
+      "rel_l2_c": 0.22499936819076538,
+      "rel_l2_sh": 0.09805148094892502,
+      "rel_l2_phi": 0.24027465283870697,
+      "rel_l2_mean": 0.18777516732613245,
+      "crack_a_mae": 0.003870974471492146,
+      "irrev_viol": 0.00038257986307144165,
+      "bc_rmse": 0.05324477702379227
+    },
+    {
+      "model": "DI-FNO (Damkohler Only)",
+      "split": "OOD Blind X70 Steel",
+      "train_s": 98.5,
+      "rel_l2_c": 0.030400065705180168,
+      "rel_l2_sh": 0.02942976914346218,
+      "rel_l2_phi": 0.040671173483133316,
+      "rel_l2_mean": 0.03350033611059189,
+      "crack_a_mae": 0.0012903287333826806,
+      "irrev_viol": 0.0018594092689454556,
+      "bc_rmse": 0.016222944483160973
+    },
+    {
+      "model": "DI-FNO (Damkohler Only)",
+      "split": "Zero-Shot 64x64 SR",
+      "train_s": 98.5,
+      "rel_l2_c": 0.15433135628700256,
+      "rel_l2_sh": 0.06634556502103806,
+      "rel_l2_phi": 0.18068966269493103,
+      "rel_l2_mean": 0.13378886133432388,
+      "crack_a_mae": 0.00740741071089235,
+      "irrev_viol": 0.0016469700494781137,
+      "bc_rmse": 0.20381157100200653
+    },
+    {
+      "model": "DI-PI-FNO (Proposed)",
+      "split": "ID Interpolation",
+      "train_s": 97.9,
+      "rel_l2_c": 0.030870789662003517,
+      "rel_l2_sh": 0.01792861707508564,
+      "rel_l2_phi": 0.033732473850250244,
+      "rel_l2_mean": 0.027510626862446468,
+      "crack_a_mae": 6.729556661921876e-09,
+      "irrev_viol": 0.0014488042797893286,
+      "bc_rmse": 0.004838030319660902
+    },
+    {
+      "model": "DI-PI-FNO (Proposed)",
+      "split": "OOD Low-Freq (0.01-0.09 Hz)",
+      "train_s": 97.9,
+      "rel_l2_c": 0.2505726218223572,
+      "rel_l2_sh": 0.07522633671760559,
+      "rel_l2_phi": 0.13423871994018555,
+      "rel_l2_mean": 0.1533458928267161,
+      "crack_a_mae": 6.729556661921876e-09,
+      "irrev_viol": 0.0008480532560497522,
+      "bc_rmse": 0.024762233719229698
+    },
+    {
+      "model": "DI-PI-FNO (Proposed)",
+      "split": "OOD Blind X70 Steel",
+      "train_s": 97.9,
+      "rel_l2_c": 0.03172347694635391,
+      "rel_l2_sh": 0.024082791060209274,
+      "rel_l2_phi": 0.045652784407138824,
+      "rel_l2_mean": 0.03381968413790067,
+      "crack_a_mae": 0.0012903287333826806,
+      "irrev_viol": 0.0021722575183957815,
+      "bc_rmse": 0.00421701418235898
+    },
+    {
+      "model": "DI-PI-FNO (Proposed)",
+      "split": "Zero-Shot 64x64 SR",
+      "train_s": 97.9,
+      "rel_l2_c": 0.14357008039951324,
+      "rel_l2_sh": 0.06028282269835472,
+      "rel_l2_phi": 0.18086831271648407,
+      "rel_l2_mean": 0.12824040527145067,
+      "crack_a_mae": 0.0031746068565303136,
+      "irrev_viol": 0.002047839341685176,
+      "bc_rmse": 0.16996851563453674
+    }
+  ]
+}
