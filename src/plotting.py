@@ -156,9 +156,11 @@ def _render_smooth_field(
     )
     if add_crack_iso and float(field_2d.max()) > 0.55:
         ax.contour(X, Y, z_smooth, levels=[0.5], colors=["#FFFFFF"], linewidths=[0.9], linestyles=["--"], alpha=0.85)
+    # Match Paper 01's signature clean white interior padding (5% x, 6% y) so inward ticks never collide with fields
+    ax.add_patch(mpatches.Rectangle((0.0, -2.0), 4.0, 4.0, facecolor="none", edgecolor="#334155", lw=0.45, zorder=8))
     ax.set_aspect("equal")
-    ax.set_xlim(0.0, 4.0)
-    ax.set_ylim(-2.0, 2.0)
+    ax.set_xlim(-0.20, 4.20)
+    ax.set_ylim(-2.24, 2.24)
     ax.grid(False)
     _enable_minor_ticks(ax)
     return im
@@ -658,9 +660,11 @@ def plot_fig7_ct_vnotch_and_active_learning() -> None:
                 bbox=dict(facecolor="white", edgecolor="none", alpha=0.82, pad=1.2),
                 arrowprops=dict(arrowstyle="->", color=C_VERM, lw=1.0))
     ax.text(4.3, 0.0, "Open\nV-notch\n$M=0$", ha="center", va="center", fontsize=7.5, color=C_CHAR, fontweight="bold")
+    pad_x = 0.05 * (xlim[1] - xlim[0])
+    pad_y = 0.06 * (ylim[1] - ylim[0])
     ax.set_aspect("equal")
-    ax.set_xlim(xlim[0] - 0.25, xlim[1] + 0.25)
-    ax.set_ylim(ylim[0] - 0.25, ylim[1] + 0.25)
+    ax.set_xlim(xlim[0] - pad_x, xlim[1] + pad_x)
+    ax.set_ylim(ylim[0] - pad_y, ylim[1] + pad_y)
     ax.grid(False)
     _enable_minor_ticks(ax)
     ax.set_xlabel("$x$ [mm]")
@@ -676,12 +680,14 @@ def plot_fig7_ct_vnotch_and_active_learning() -> None:
         cmap_obj = plt.get_cmap(cmap).copy()
         cmap_obj.set_bad(color="white")
         im = ax_f.pcolormesh(X, Y, z_masked, shading="gouraud", cmap=cmap_obj, vmin=vmin, vmax=vmax, rasterized=True)
-        # Draw crisp V-notch silhouette
-        ax_f.plot([xlim[0], tip_x, xlim[0]], [0.34 * (tip_x - xlim[0]), 0.0, -0.34 * (tip_x - xlim[0])],
-                  color=C_CHAR, lw=1.1)
+        # Clean specimen outline matching Paper 01's floating-specimen framing inside the axis ticks
+        y_lip = 0.34 * (tip_x - xlim[0])
+        outline_x = [xlim[0], xlim[1], xlim[1], xlim[0], xlim[0], tip_x, xlim[0], xlim[0]]
+        outline_y = [ylim[0], ylim[0], ylim[1], ylim[1], y_lip, 0.0, -y_lip, ylim[0]]
+        ax_f.plot(outline_x, outline_y, color="#334155", lw=0.65, zorder=6)
         ax_f.set_aspect("equal")
-        ax_f.set_xlim(xlim[0], xlim[1])
-        ax_f.set_ylim(ylim[0], ylim[1])
+        ax_f.set_xlim(xlim[0] - pad_x, xlim[1] + pad_x)
+        ax_f.set_ylim(ylim[0] - pad_y, ylim[1] + pad_y)
         ax_f.grid(False)
         _enable_minor_ticks(ax_f)
         ax_f.set_xlabel("$x$ [mm]")
